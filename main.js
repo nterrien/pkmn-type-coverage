@@ -146,7 +146,7 @@ function damageMultiplierOnePokemon(pkmn, att, specialRules) {
         ability = pkmn["typeMultiplier"][att]
     }
     // Grounded (by Smack Down, Gravity or Thousand Arrows) pokémon doesn't have Levitate
-    if (specialRules["grounded"] && pkmn.abilities.includes("Levitate") && att == "Ground") {
+    if (specialRules["grounded"] && (pkmn.abilities.includes("Levitate") || pkmn.abilities.includes("Eelevate")) && att == "Ground") {
         ability = 1
     }
     typeEffectivness = pkmn.types.map(def => effectiveness(att, def, specialRules)).reduce((x, y) => x * y, 1)
