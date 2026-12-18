@@ -13,7 +13,7 @@ pokemonPerGame = {
 
 optionsPerGame = {
     'SM': ["#ability", "#mega", "#weather", "#scrappy", "#tintedlens", "#freezedry", "#grounded", "#flying_press"],
-    'LGPE': ["#mega", "#grounded"],
+    'LGPE': ["#mega"],
     'SwSh': ["#ability", "#weather", "#scrappy", "#tintedlens", "#freezedry", "#grounded", "#flying_press"],
     'BDSP': ["#ability", "#weather", "#scrappy", "#tintedlens", "#freezedry", "#grounded"],
     'PLA': [],
