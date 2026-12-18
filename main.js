@@ -15,56 +15,89 @@ function onDelegatedEvent(e, t, n, o, l) {
     for (let t in i) e.addEventListener(i[t], s, l)
 }
 
-// Preprocesses abilities
-// One entry per pokemon and ability (if the ability changes damage of a type)
-pkmnsWithAbilities = []
-pokemons.forEach(pkmn => {
-    abilitiesChangeMult = Object.keys(abilities).concat(Object.keys(weathers))
-    if (pkmn.abilities.filter(a => !abilitiesChangeMult.includes(a)).length > 0) {
-        p = { ...pkmn }
-        abilityDontChangeEff = pkmn.abilities.filter(a => !abilitiesChangeMult.includes(a))
-        p.abilities = abilityDontChangeEff.reduce((x, y) => x + "/" + y)
-        p["count"] = abilityDontChangeEff.length / pkmn.abilities.length
-        p["typeMultiplier"] = {}
-        p["weatherMultiplier"] = {}
-        pkmnsWithAbilities.push(p)
+// Fill the game list
+gameListDiv = document.getElementById("game-select")
+game = 'None'
+if ("pokemonPerGame" in window && Object.keys(pokemonPerGame).length > 1) {
+    gameListDiv.innerHTML = '<option value="None" selected>All games</option>' + Object.keys(pokemonPerGame).map(t => '<option value="' + t + '">' + t + '</option>').reduce((x, y) => x + y, "")
+    onEvent(document.getElementById("game-select"), "change", (function () {
+        game = document.getElementById("game-select").value
+        getPokemonList();
+        displaySpecialRules()
+        document.getElementById("calc-coverage").click()
+    }))
+} else {
+    gameListDiv.classList.add("hide")
+}
+
+getPokemonList()
+function getPokemonList() {
+    pkmnsWithAbilities = []
+    // Preprocesses abilities
+    // One entry per pokemon and ability (if the ability changes damage of a type)
+    pokemonList = pokemons.filter(p => game == 'None' || pokemonPerGame[game].has(p.name))
+    pokemonList.forEach(pkmn => {
+        abilitiesChangeMult = Object.keys(abilities).concat(Object.keys(weathers))
+        if (pkmn.abilities.filter(a => !abilitiesChangeMult.includes(a)).length > 0) {
+            p = { ...pkmn }
+            abilityDontChangeEff = pkmn.abilities.filter(a => !abilitiesChangeMult.includes(a))
+            p.abilities = abilityDontChangeEff.reduce((x, y) => x + "/" + y)
+            p["count"] = abilityDontChangeEff.length / pkmn.abilities.length
+            p["typeMultiplier"] = {}
+            p["weatherMultiplier"] = {}
+            pkmnsWithAbilities.push(p)
+        }
+        for (ability of pkmn.abilities.filter(a => abilitiesChangeMult.includes(a))) {
+            p = { ...pkmn }
+            p.abilities = ability
+            p["count"] = pkmn.abilities.filter(a => a == ability).length / pkmn.abilities.length
+            p["typeMultiplier"] = abilities[ability] ?? {}
+            p["weatherMultiplier"] = weathers[ability] ?? {}
+            pkmnsWithAbilities.push(p)
+        }
+    })
+}
+function displaySpecialRules() {
+    rules = ["#ability", "#mega", "#weather", "#scrappy", "#tintedlens", "#freezedry", "#grounded", "#nihillight", "#flying_press"]
+    for (let r of rules) {
+        if (game == 'None' || optionsPerGame[game].includes(r)) {
+            document.querySelector(r + "-label").classList.remove("hide")
+        } else {
+            document.querySelector(r + "-label").classList.add("hide")
+        }
     }
-    for (ability of pkmn.abilities.filter(a => abilitiesChangeMult.includes(a))) {
-        p = { ...pkmn }
-        p.abilities = ability
-        p["count"] = pkmn.abilities.filter(a => a == ability).length / pkmn.abilities.length
-        p["typeMultiplier"] = abilities[ability] ?? {}
-        p["weatherMultiplier"] = weathers[ability] ?? {}
-        pkmnsWithAbilities.push(p)
+    if (game != 'None' && !optionsPerGame[game].includes("#flying_press")) {
+        removeType("Flying_Press")
+    } else if (document.querySelector("#flying_press").checked) {
+        addType("Flying_Press")
     }
-})
+}
 
 // Fill the type lists
 typeListDiv = document.querySelector(".type-select")
-typeListDiv.innerHTML = Object.keys(typeTable).map(t => typeButton(t)).reduce((x, y) => x + y, "")
+Object.keys(typeTable).forEach(t => addType(t))
 
-function typeButton(t, larger = false) {
-    return '<span class="type-button" data-typeid="' + t + '">' + typeIcon(t, larger) + '</span>'
+function typeButton(t) {
+    return '<span class="type-button" data-typeid="' + t + '">' + typeIcon(t, t.length > 8) + '</span>'
 }
 function typeIcon(t, larger = false) {
     return '<span class="' + (larger ? 'larger-type-icon' : '') + ' type-icon type-' + t.toLowerCase() + '">' + t.replace("_", " ") + '</span>'
 }
-
-for (let i = 1; i <= 2; i++) {
-    forceType = document.getElementById("force-type-" + i)
-    forceType.innerHTML = '<option value="None" selected></option>' + Object.keys(typeTable).map(t => '<option value="' + t + '">' + t + '</option>').reduce((x, y) => x + y, "")
+function addType(type) {
+    if (!Array.from(typeListDiv.children).some(d => d.getAttribute("data-typeid") == type)) {
+        typeListDiv.innerHTML += typeButton(type)
+        for (let i = 1; i <= 2; i++) {
+            forceType = document.getElementById("force-type-" + i)
+            forceType.innerHTML += '<option value="' + type + '">' + type.replace("_", " ") + '</option>'
+        }
+    }
 }
-
-// Info about error or loading
-infos = document.querySelector(".infos")
-function resetInfos() { infos.innerHTML = "&nbsp; " }
-
-onDelegatedEvent(document.querySelector(".type-select"), ".type-button", "click",
-    (function (e, t) { resetInfos(), t.classList.toggle("selected") }))
-
-function formatName(pkmn) {
-    ability = pkmn.count && pkmn.count != 1 ? " (" + pkmn.abilities + ")" : ""
-    return '<div class="pkmn-name tooltip"><img width="48" height="48" alt="' + pkmn.name + ' sprite" title="' + pkmn.name + '" loading="lazy" src="./sprites/' + pkmn.name + '.png"><br>' + pkmn.name + ability + '<span class="tooltiptext">' + pkmn.types.reduce((x, y) => x + "/" + y) + '</span></div>'
+function removeType(type) {
+    Array.from(typeListDiv.children).filter(d => d.dataset.typeid == type).forEach(d => d.remove())
+    for (let i = 1; i <= 2; i++) {
+        forceType = document.getElementById("force-type-" + i)
+        Array.from(forceType.children).filter(d => d.value == type).forEach(d => d.remove())
+    }
 }
 
 // Click on Flying Press checkbox
@@ -78,19 +111,17 @@ onEvent(document.getElementById("flying_press"), "change", (function () {
         removeType("Flying_Press")
     }
 }))
-function addType(type) {
-    typeListDiv.innerHTML += typeButton(type, true)
-    for (let i = 1; i <= 2; i++) {
-        forceType = document.getElementById("force-type-" + i)
-        forceType.innerHTML += '<option value="' + type + '">' + type.replace("_", " ") + '</option>'
-    }
-}
-function removeType(type) {
-    Array.from(typeListDiv.children).filter(d => d.dataset.typeid == type).forEach(d => d.remove())
-    for (let i = 1; i <= 2; i++) {
-        forceType = document.getElementById("force-type-" + i)
-        Array.from(forceType.children).filter(d => d.value == type).forEach(d => d.remove())
-    }
+
+// Info about error or loading
+infos = document.querySelector(".infos")
+function resetInfos() { infos.innerHTML = "&nbsp; " }
+
+onDelegatedEvent(document.querySelector(".type-select"), ".type-button", "click",
+    (function (e, t) { resetInfos(), t.classList.toggle("selected") }))
+
+function formatName(pkmn) {
+    ability = pkmn.count && pkmn.count != 1 ? " (" + pkmn.abilities + ")" : ""
+    return '<div class="pkmn-name tooltip"><img width="48" height="48" alt="' + pkmn.name + ' sprite" title="' + pkmn.name + '" loading="lazy" src="./sprites/' + pkmn.name + '.png"><br>' + pkmn.name + ability + '<span class="tooltiptext">' + pkmn.types.reduce((x, y) => x + "/" + y) + '</span></div>'
 }
 
 // Click on Calculate button
@@ -100,11 +131,18 @@ onEvent(document.getElementById("calc-coverage"), "click", (function () {
     const types = Array.from(t).map(e => e.getAttribute("data-typeid"))
     nbRes = { immune: document.getElementById("total-immune"), resist: document.getElementById("total-resisted"), normal: document.getElementById("total-normal"), weak: document.getElementById("total-weak") };
     pkmnRes = { immune: document.getElementById("pkmn-immune"), resist: document.getElementById("pkmn-resisted"), normal: document.getElementById("pkmn-normal"), weak: document.getElementById("pkmn-weak") };
-    const allowAbility = !document.querySelector("#ability").checked
+    const allowAbility = game != 'None' && !optionsPerGame[game].includes("#ability") ? false : !document.querySelector("#ability").checked
     const finalEvo = document.querySelector("#final-evo").checked
     const allowMega = !document.querySelector("#mega").checked
-    const specialRules = { "weather": document.querySelector("#weather").checked, "scrappy": document.querySelector("#scrappy").checked, "tintedlens": document.querySelector("#tintedlens").checked, "freezedry": document.querySelector("#freezedry").checked, "grounded": document.querySelector("#grounded").checked, "nihillight": document.querySelector("#nihillight").checked }
-    const pokemonsFiltered = pokemons.filter(p => (p.final || !finalEvo) && (allowMega || !p.isMega))
+    const specialRules = {
+        "weather": game != 'None' && !optionsPerGame[game].includes("#weather") ? false : document.querySelector("#weather").checked,
+        "scrappy": game != 'None' && !optionsPerGame[game].includes("#scrappy") ? false : document.querySelector("#scrappy").checked,
+        "tintedlens": game != 'None' && !optionsPerGame[game].includes("#tintedlens") ? false : document.querySelector("#tintedlens").checked,
+        "freezedry": game != 'None' && !optionsPerGame[game].includes("#freezedry") ? false : document.querySelector("#freezedry").checked,
+        "grounded": game != 'None' && !optionsPerGame[game].includes("#grounded") ? false : document.querySelector("#grounded").checked,
+        "nihillight": game != 'None' && !optionsPerGame[game].includes("#nihillight") ? false : document.querySelector("#nihillight").checked
+    }
+    const pokemonsFiltered = pokemonList.filter(p => (p.final || !finalEvo) && (allowMega || !p.isMega))
     const pkmnsWithAbilitiesFilterd = pkmnsWithAbilities.filter(p => (p.final || !finalEvo) && (allowMega || !p.isMega))
     let res = { immune: [], resist: [], normal: [], weak: [] }
     let averageEff = 0

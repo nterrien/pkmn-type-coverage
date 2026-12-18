@@ -12,6 +12,7 @@
 	<meta property="og:title" content="Pokémon Type Coverage calculator">
 
 	<script defer="defer" src="./data/pokemon.js"></script>
+	<script defer="defer" src="./data/game.js"></script>
 	<script defer="defer" src="./data/type-chart.js"></script>
 	<script defer="defer" src="./data/abilities.js"></script>
 	<script defer="defer" src="main.js"></script>
@@ -19,6 +20,7 @@
 
 <body>
 	<main class="grid-container">
+		<select id="game-select"></select>
 		<h1 class="text-center">Pokémon attack type coverage</h1>
 
 		<div class="explainations">
@@ -36,28 +38,28 @@
 
 		<div class="type-select"></div>
 		<p class="text-center">
-			<label><input type="checkbox" name="ability" id="ability">&nbsp; Ignore abilities</label>
-			<label class="tooltip"><input type="checkbox" name="weather" id="weather">&nbsp; Include Weather abilities
+			<label id="ability-label" ><input type="checkbox" name="ability" id="ability">&nbsp; Ignore abilities</label>
+			<label id="weather-label" class="tooltip"><input type="checkbox" name="weather" id="weather">&nbsp; Include Weather abilities
 				<span class="tooltiptext">Include weather summoned by abilities. For example, if checked, Groudon-Primal will take x0 damage from Water moves</span>
 			</label>
 			<label><input type="checkbox" name="final-evo" id="final-evo">&nbsp; Fully Evolved Only</label>
-			<label><input type="checkbox" name="mega" id="mega">&nbsp; Exclude Mega</label>
-			<label class="tooltip"><input type="checkbox" name="scrappy" id="scrappy">&nbsp; Has Scrappy/Mind's Eye
+			<label id="mega-label"><input type="checkbox" name="mega" id="mega">&nbsp; Exclude Mega</label>
+			<label id="scrappy-label" class="tooltip"><input type="checkbox" name="scrappy" id="scrappy">&nbsp; Has Scrappy/Mind's Eye
 				<span class="tooltiptext">Ignore Ghost immunities</span>
 			</label>
-			<label class="tooltip"><input type="checkbox" name="tintedlens" id="tintedlens">&nbsp; Has Tinted Lens
+			<label id="tintedlens-label" class="tooltip"><input type="checkbox" name="tintedlens" id="tintedlens">&nbsp; Has Tinted Lens
 				<span class="tooltiptext">Damage x2 on resistance</span>
 			</label>
-			<label class="tooltip"><input type="checkbox" name="freezedry" id="freezedry">&nbsp; Has Freeze-Dry
+			<label id="freezedry-label" class="tooltip"><input type="checkbox" name="freezedry" id="freezedry">&nbsp; Has Freeze-Dry
 				<span class="tooltiptext">Ice-type move supereffective on Water-type</span>
 			</label>
-			<label class="tooltip"><input type="checkbox" name="grounded" id="grounded">&nbsp; Affected by Gravity/Smack Down/Thousand Arrows
+			<label id="grounded-label" class="tooltip"><input type="checkbox" name="grounded" id="grounded">&nbsp; Affected by Gravity/Smack Down/Thousand Arrows
 				<span class="tooltiptext">Ignore Flying and Levitate immunity to Ground-type moves</span>
 			</label>
-			<label class="tooltip"><input type="checkbox" name="nihillight" id="nihillight">&nbsp; Has Nihil Light
+			<label id="nihillight-label" class="tooltip"><input type="checkbox" name="nihillight" id="nihillight">&nbsp; Has Nihil Light
 				<span class="tooltiptext">Ignore Fairy immunity to Dragon-type moves</span>
 			</label>
-			<label class="tooltip"><input type="checkbox" name="flying_press" id="flying_press">&nbsp; Show Flying Press
+			<label id="flying_press-label" class="tooltip"><input type="checkbox" name="flying_press" id="flying_press">&nbsp; Show Flying Press
 				<span class="tooltiptext">Add Flying Press to the type selection</span>
 			</label>
 		</p>
@@ -73,8 +75,8 @@
 		</p>
 		<p class="text-center">
 			<label>Force types in combos:
-				<select id="force-type-1"><option>Placeholder</option></select>
-				<select id="force-type-2"><option>Placeholder</option></select>
+				<select id="force-type-1"><option value="None" selected></option></select>
+				<select id="force-type-2"><option value="None" selected></option></select>
 			</label>
 		</p>
 		<p class="text-center hide" id="comboResult"></p>

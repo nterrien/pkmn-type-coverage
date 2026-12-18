@@ -58,6 +58,12 @@ h2 {
     overflow-wrap: break-word
 }
 
+#game-select {
+    position: absolute;
+    right: 20px;
+    top: 10px;
+}
+
 @media (max-width:619px) {
     h1 {
         font-size: 2rem
@@ -65,6 +71,12 @@ h2 {
 
     h2 {
         font-size: 1.5rem
+    }
+
+    #game-select {
+        position: absolute;
+        right: 10px;
+        top: 5px;
     }
 }
 
@@ -228,10 +240,6 @@ h2 {
     text-align: left;
 }
 
-.hide {
-    display: none;
-}
-
 .infos {
     color: #a00;
     text-align: center;
@@ -326,6 +334,10 @@ button:focus {
 .tooltip:hover .tooltiptext {
     visibility: visible;
     opacity: 1;
+}
+
+.hide {
+    display: none;
 }
 
 footer {
