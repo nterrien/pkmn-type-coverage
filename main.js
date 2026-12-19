@@ -23,6 +23,11 @@ if ("pokemonPerGame" in window && Object.keys(pokemonPerGame).length > 1) {
     onEvent(document.getElementById("game-select"), "change", (function () {
         game = document.getElementById("game-select").value
         getPokemonList();
+        const oldTypes = Object.keys(typeTable)
+        typeTable = getTypeTable(game)
+        const newTypes = Object.keys(typeTable)
+        oldTypes.filter(t => !newTypes.includes(t)).forEach(t => removeType(t))
+        newTypes.filter(t => !oldTypes.includes(t)).forEach(t => addType(t))
         displaySpecialRules()
         document.getElementById("calc-coverage").click()
     }))
@@ -32,10 +37,27 @@ if ("pokemonPerGame" in window && Object.keys(pokemonPerGame).length > 1) {
 
 getPokemonList()
 function getPokemonList() {
-    pkmnsWithAbilities = []
+    pokemonList = pokemons.filter(p => game == 'None' || pokemonPerGame[game].has(p.name)).map(p => ({ ...p }))
+    if (game != "None") {
+        // Apply changelog (some type are different before XY, for exemple)
+        const games = Object.keys(pokemonPerGame)
+        const gameIndex = games.findIndex(g => g == game)
+        for (let i = games.length - 1; i >= gameIndex; i--) {
+            const changelog = changelogs[i]
+            pokemonList.forEach(pkmn => {
+                if (changelog[pkmn.name]) {
+                    for (let attr of ["types", "abilities", "final"]) {
+                        if (changelog[pkmn.name][attr]) {
+                            pkmn[attr] = changelog[pkmn.name][attr]
+                        }
+                    }
+                }
+            })
+        }
+    }
     // Preprocesses abilities
     // One entry per pokemon and ability (if the ability changes damage of a type)
-    pokemonList = pokemons.filter(p => game == 'None' || pokemonPerGame[game].has(p.name))
+    pkmnsWithAbilities = []
     pokemonList.forEach(pkmn => {
         abilitiesChangeMult = Object.keys(abilities).concat(Object.keys(weathers))
         if (pkmn.abilities.filter(a => !abilitiesChangeMult.includes(a)).length > 0) {
@@ -74,6 +96,7 @@ function displaySpecialRules() {
 }
 
 // Fill the type lists
+typeTable = getTypeTable(game)
 typeListDiv = document.querySelector(".type-select")
 Object.keys(typeTable).forEach(t => addType(t))
 
