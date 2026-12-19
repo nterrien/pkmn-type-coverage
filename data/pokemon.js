@@ -680,7 +680,7 @@ pokemons = [{'name': 'Bulbasaur', 'types': ['Grass', 'Poison'], 'abilities': ['O
 {'name': 'Petilil', 'types': ['Grass'], 'abilities': ['Chlorophyll', 'Own Tempo', 'Leaf Guard'], 'isMega': false, 'final': false}, 
 {'name': 'Lilligant', 'types': ['Grass'], 'abilities': ['Chlorophyll', 'Own Tempo', 'Leaf Guard'], 'isMega': false, 'final': true}, 
 {'name': 'Lilligant-Hisui', 'types': ['Grass', 'Fighting'], 'abilities': ['Chlorophyll', 'Hustle', 'Leaf Guard'], 'isMega': false, 'final': true}, 
-{'name': 'Basculin', 'types': ['Water'], 'abilities': ['Reckless', 'Adaptability', 'Mold Breaker'], 'isMega': false, 'final': false}, 
+{'name': 'Basculin', 'types': ['Water'], 'abilities': ['Reckless', 'Adaptability', 'Mold Breaker'], 'isMega': false, 'final': true}, 
 {'name': 'Sandile', 'types': ['Ground', 'Dark'], 'abilities': ['Intimidate', 'Moxie', 'Anger Point'], 'isMega': false, 'final': false}, 
 {'name': 'Krokorok', 'types': ['Ground', 'Dark'], 'abilities': ['Intimidate', 'Moxie', 'Anger Point'], 'isMega': false, 'final': false}, 
 {'name': 'Krookodile', 'types': ['Ground', 'Dark'], 'abilities': ['Intimidate', 'Moxie', 'Anger Point'], 'isMega': false, 'final': true}, 
