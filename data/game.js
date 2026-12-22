@@ -54,9 +54,9 @@ changelogs = [
     // XY
     {"Gengar":{abilities:["Levitate"]},"Raikou":{abilities:["Pressure","Volt Absorb"]},"Entei":{abilities:["Pressure","Flash Fire"]},"Suicune":{abilities:["Pressure","Water Absorb"]},"Pelipper":{abilities:["Keen Eye","Rain Dish"]},"Torkoal":{abilities:["White Smoke","Shell Armor"]}},
     // SM
-    {"Koffing":{abilities:["Levitate"]},"Weezing":{abilities:["Levitate"]}},
+    {"Golbat":{final:false},"Magneton":{final:false},"Onix":{final:false},"Lickitung":{final:false},"Koffing":{abilities:["Levitate"]},"Weezing":{abilities:["Levitate"]},"Rhydon":{final:false},"Chansey":{final:false},"Tangela":{final:false},"Seadra":{final:false},"Scyther":{final:false},"Electabuzz":{final:false},"Magmar":{final:false},"Porygon":{final:false}},
     // LGPE
-    {},
+    {"Golbat":{final:true},"Magneton":{final:true},"Onix":{final:true},"Lickitung":{final:true},"Rhydon":{final:true},"Chansey":{final:true},"Tangela":{final:true},"Seadra":{final:true},"Scyther":{final:true},"Electabuzz":{final:true},"Magmar":{final:true},"Porygon":{final:true}},
     // SwSh
     {"Bisharp":{final:true},"Duraludon":{final:true}},
     // BDSP
